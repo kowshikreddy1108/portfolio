@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+
 <style>
 :root{--bg:#0b0c0e;--panel:#14161a;--line:#262a31;--text:#ece8df;--muted:#8f959c;--accent:#d9a441;--wa:#25d366;--head:'Syne','Segoe UI',Arial,sans-serif;--body:'Instrument Sans','Segoe UI',Arial,sans-serif;--pad:3rem;--row:250px}
 *{box-sizing:border-box;margin:0}
@@ -61,7 +62,6 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:1.5r
 .grp:last-child{margin-bottom:0}
 .grp h3{font:500 .95rem var(--body);letter-spacing:.02em;color:var(--muted);margin-bottom:1.6rem;display:flex;align-items:center;gap:1.2rem}
 .grp h3::after{content:"";flex:1;height:1px;background:var(--line)}
-/* Justified grid: any ratio, any number of videos. Every card in a row shares one height. */
 .g{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
 .g::after{content:"";flex:999 1 0}
 .g .card[data-i]{flex:calc(var(--w)/var(--h)) 1 calc(var(--w)/var(--h)*var(--row));min-width:min(100%,calc(var(--w)/var(--h)*140px))}
@@ -142,6 +142,7 @@ dialog::backdrop{background:rgba(5,6,8,.93)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 0;font-size:.95rem}
 .bar a,.bar button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-decoration:underline}
 .bar .nv{display:flex;gap:1.2rem}
+
 @media(max-width:1000px){
 :root{--pad:1.25rem;--row:190px}
 .g.v{--row:240px}
@@ -173,8 +174,8 @@ section{padding:5rem 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
-<body>
 
+<body>
 <nav>
 <div class="wrap">
 <a class="brand" href="#top">Kowshik<span>Edit, script, design</span></a>
@@ -348,7 +349,6 @@ const m=v.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/);
 return m?m[1]:(/^[\w-]{11}$/.test(v)?v:'')
 }
 
-/* Any ratio: "ratio":"4:3" in projects.json. Self-hosted videos with no ratio are measured automatically. */
 function ratio(p){
 if(p._r)return p._r;
 let r=p.ratio;
@@ -359,7 +359,6 @@ return (w>0&&h>0)?[w,h]:[16,9];
 
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 
-/* Called by self-hosted video thumbnails once their size is known */
 function fit(v){
 const c=v.closest('.card'),p=projects[Number(c.dataset.i)];
 if(p.ratio||!v.videoWidth)return;
@@ -384,7 +383,8 @@ return `<button class="card" data-i="${i}" style="--w:${w};--h:${h}">
 </button>`;
 }
 
-fetch('projects.json')
+/* Updated: fetch the latest projects.json without using the browser cache */
+fetch('projects.json', { cache: 'no-store' })
 .then(r=>{if(!r.ok)throw new Error('Could not load projects.json');return r.json()})
 .then(d=>{
 projects=d.projects||[];
@@ -429,7 +429,6 @@ blk(ss,'Scripts',scriptHtml,'s')||
 '<p class="empty">Nothing here yet.</p>';
 }
 
-/* Hover preview for self-hosted videos */
 $('#grid').addEventListener('mouseover',e=>{const v=e.target.closest('.card')?.querySelector('video');if(v)v.play().catch(()=>{})});
 $('#grid').addEventListener('mouseout',e=>{
 const c=e.target.closest('.card');
